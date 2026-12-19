@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9 Billing Road: before and after in 3D</title>
+<meta name="claude:search" content="An interactive 3D model of the house at 9 Billing Road, Northampton, showing it as it is now and as proposed with a rear extension. Drag to turn the model, scroll to zoom, and press the large Before and After buttons to switch. A simple architectural model viewer with preset viewpoints.">
+<style>
+:root{--ink:#1d2327;--paper:#ffffff;--line:#d5dade;--accent:#b4472c;--soft:#f3f5f6}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#dfe7ec}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+#top{position:fixed;left:0;right:0;top:0;padding:12px 16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+#title{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:10px;padding:8px 14px;pointer-events:auto}
+#title h1{margin:0;font-size:18px;font-weight:650}
+#title p{margin:2px 0 0;font-size:13px;color:#55606a}
+#state{font-weight:700;color:var(--accent)}
+</style>
+<canvas id="stage" aria-label="3D model of the house. Drag to turn it, scroll to zoom."></canvas>
+<div id="top">
+  <div id="title"><h1>9 Billing Road, Northampton</h1><p>Now showing: <span id="state">loading the model…</span></p></div>
+</div>
+
+<style>
+#help{position:fixed;right:16px;top:12px;width:min(300px,calc(100vw - 32px));background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.45}
+#help h2{margin:0 0 6px;font-size:15px}
+#help ul{margin:0;padding-left:18px}
+#help button{margin-top:10px;border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:6px 12px}
+#helpOpen{position:fixed;right:16px;top:12px;border:1px solid var(--line);background:rgba(255,255,255,.95);border-radius:10px;padding:8px 14px;display:none}
+@media (max-width:720px){#help{top:auto;bottom:150px;right:16px}#helpOpen{top:auto;bottom:150px}}
+</style>
+<div id="help">
+  <h2>How to look around</h2>
+  <ul>
+    <li><b>Turn:</b> hold the left mouse button and drag (one finger on a phone).</li>
+    <li><b>Zoom:</b> roll the mouse wheel (pinch on a phone).</li>
+    <li><b>Slide:</b> hold the right mouse button and drag (two fingers on a phone).</li>
+    <li><b>Compare:</b> press <b>Before</b> or <b>After</b> at the bottom.</li>
+  </ul>
+  <button id="helpClose" type="button">Got it</button>
+</div>
+<button id="helpOpen" type="button">How to look around</button>
+
+<style>
+#dock{position:fixed;left:0;right:0;bottom:0;padding:14px 16px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+#ba{display:flex;gap:0;border-radius:16px;overflow:hidden;border:2px solid var(--ink);box-shadow:0 6px 20px rgba(0,0,0,.18);pointer-events:auto}
+#ba button{border:0;background:var(--paper);padding:16px 0;width:min(190px,42vw);font-size:22px;font-weight:700;letter-spacing:.02em}
+#ba button[aria-pressed="true"]{background:var(--ink);color:#fff}
+#ba button small{display:block;font-size:12px;font-weight:500;opacity:.8;letter-spacing:0}
+#views{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;pointer-events:auto}
+#views button,#views label{border:1px solid var(--line);background:rgba(255,255,255,.95);border-radius:999px;padding:7px 14px;font-size:14px}
+#views label{display:flex;align-items:center;gap:6px;cursor:pointer}
+#views label[hidden]{display:none}
+#note{font-size:12px;color:#414b53;background:rgba(255,255,255,.8);border-radius:8px;padding:3px 10px;pointer-events:auto;text-align:center}
+</style>
+<div id="dock">
+  <div id="views">
+    <button type="button" data-view="street">From the street</button>
+    <button type="button" data-view="rear">From the rear</button>
+    <button type="button" data-view="courtyard">Courtyard side</button>
+    <button type="button" data-view="above">From above</button>
+    <label id="solarWrap" hidden><input type="checkbox" id="solar" checked> Show optional solar panels</label>
+  </div>
+  <div id="ba" role="group" aria-label="Choose which version to show">
+    <button type="button" id="bBefore" aria-pressed="false">BEFORE<small>the house as it is now</small></button>
+    <button type="button" id="bAfter" aria-pressed="false">AFTER<small>with the proposed extension</small></button>
+  </div>
+  <div id="note">Illustrative 3D model. Neighbouring buildings are shown in grey and are approximate. Not a scaled planning drawing.</div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const canvas=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xdfe7ec);
+const camera=new THREE.PerspectiveCamera(40,1,0.5,600);
+const controls=new OrbitControls(camera,canvas);
+controls.enableDamping=true;controls.dampingFactor=.08;controls.maxPolarAngle=Math.PI/2-.03;controls.minDistance=6;controls.maxDistance=120;
+
+// model coordinates are metres: x east, y north, z up. The file is exported y-up.
+const P=(x,y,z)=>new THREE.Vector3(x,z,-y);
+const VIEWS={street:[P(0.5,-27,6),P(4.8,3,3.4)],rear:[P(-7,37,17),P(6,13,5)],courtyard:[P(-16,24,15),P(5,13,4.5)],above:[P(6.2,12.9,48),P(6.2,13,5)]};
+let move=null;
+function go(name,instant){const [p,t]=VIEWS[name];if(instant){camera.position.copy(p);controls.target.copy(t);return}
+  move={p0:camera.position.clone(),t0:controls.target.clone(),p1:p,t1:t,k:0}}
+go('street',true);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x9a968c,1.25));
+const sun=new THREE.DirectionalLight(0xfff4e0,2.2);sun.position.copy(P(-25,-30,45));sun.target.position.copy(P(5,10,0));
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=-40;sc.right=40;sc.top=40;sc.bottom=-40;sc.near=5;sc.far=140;sun.shadow.bias=-.0004;sun.shadow.normalBias=.06;
+scene.add(sun,sun.target);
+
+const groups={},stateEl=document.getElementById('state');
+let current=location.hash==='#after'?'after':'before';
+function show(which){current=which;for(const k in groups)groups[k].visible=(k===which);
+  document.getElementById('bBefore').setAttribute('aria-pressed',which==='before');
+  document.getElementById('bAfter').setAttribute('aria-pressed',which==='after');
+  document.getElementById('solarWrap').hidden=which!=='after';
+  stateEl.textContent=groups[which]?(which==='before'?'BEFORE (the house as it is now)':'AFTER (with the proposed extension)'):'loading the model…'}
+const loader=new GLTFLoader(),maxA=renderer.capabilities.getMaxAnisotropy();
+function load(name){return new Promise((res,rej)=>loader.load('./'+name+'.gltf.json',g=>{
+  g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material.map)o.material.map.anisotropy=maxA}});
+  g.scene.visible=false;groups[name]=g.scene;scene.add(g.scene);res()},undefined,rej))}
+load('before').then(()=>show(current)).catch(()=>{stateEl.textContent='the model could not be loaded'});
+load('after').then(()=>show(current)).catch(()=>{});
+const pick=w=>{show(w);try{history.replaceState(null,'','#'+w)}catch(e){location.hash=w}};
+document.getElementById('bBefore').onclick=()=>pick('before');
+document.getElementById('bAfter').onclick=()=>pick('after');
+addEventListener('hashchange',()=>{const w=location.hash==='#after'?'after':location.hash==='#before'?'before':current;if(w!==current)show(w)});
+document.getElementById('solar').onchange=e=>{groups.after&&groups.after.traverse(o=>{if(o.name.startsWith('Optional_solar'))o.visible=e.target.checked})};
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>go(b.dataset.view));
+const help=document.getElementById('help'),helpOpen=document.getElementById('helpOpen');
+document.getElementById('helpClose').onclick=()=>{help.style.display='none';helpOpen.style.display='block'};
+helpOpen.onclick=()=>{help.style.display='block';helpOpen.style.display='none'};
+controls.addEventListener('start',()=>{move=null});
+
+function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?55:40;camera.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+renderer.setAnimationLoop(()=>{
+  if(move){move.k=Math.min(1,move.k+.03);const e=move.k*move.k*(3-2*move.k);camera.position.lerpVectors(move.p0,move.p1,e);controls.target.lerpVectors(move.t0,move.t1,e);if(move.k>=1)move=null}
+  controls.update();renderer.render(scene,camera)});
+</script>
+</body>
+</html>
