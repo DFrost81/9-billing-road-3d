@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>9 Billing Road: before and after in 3D</title>
-<meta name="claude:search" content="An interactive 3D model of the house at 9 Billing Road, Northampton, showing it as it is now and as proposed with a rear extension. Drag to turn the model, scroll to zoom, and press the large Before and After buttons to switch. A simple architectural model viewer with preset viewpoints.">
+<meta name="claude:search" content="An interactive 3D model of the house at 9 Billing Road, Northampton, showing it as it is now and as proposed with a rear extension. Drag to turn the model, scroll to zoom, and press the large Before and After buttons to switch. A simple architectural model viewer with preset viewpoints, and clickable numbered design notes on the After model explaining the privacy screens, obscured and removed windows, slate front, tinted window, solar array, larger bedroom windows and lowered top-floor bedroom windows.">
 <style>
 :root{--ink:#1d2327;--paper:#ffffff;--line:#d5dade;--accent:#b4472c;--soft:#f3f5f6}
 *{box-sizing:border-box}
@@ -43,8 +43,34 @@ button{font:inherit;color:inherit;cursor:pointer}
     <li><b>Zoom:</b> roll the mouse wheel (pinch on a phone).</li>
     <li><b>Slide:</b> hold the right mouse button and drag (two fingers on a phone).</li>
     <li><b>Compare:</b> press <b>Before</b> or <b>After</b> at the bottom.</li>
+    <li><b>Design notes:</b> on the After model, press a numbered red dot to read why that part is designed the way it is.</li>
   </ul>
   <button id="helpClose" type="button">Close</button>
+</div>
+
+<style>
+#pins{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.pin{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#fff;font-weight:700;font-size:14px;line-height:26px;padding:0;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:auto;transition:opacity .2s}
+.pin:hover,.pin:focus-visible{background:var(--ink);outline:none}
+.pin.hid{opacity:.35}
+.pin.on{background:var(--ink);box-shadow:0 0 0 4px rgba(180,71,44,.45),0 2px 8px rgba(0,0,0,.35)}
+#note{display:none;position:fixed;left:16px;top:96px;width:min(340px,calc(100vw - 32px));max-height:calc(100vh - 260px);overflow:auto;background:rgba(255,255,255,.96);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+#note h2{margin:0 0 6px;font-size:16px;padding-right:28px}
+#note p{margin:0 0 8px}
+#note .why{color:#55606a}
+#note .nav{display:flex;gap:8px;align-items:center;margin-top:6px}
+#note .nav button{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:5px 10px;font-size:13px}
+#note .nav span{flex:1;text-align:center;font-size:12px;color:#55606a}
+#noteX{position:absolute;right:8px;top:6px;border:0;background:none;font-size:20px;line-height:1;padding:4px 6px}
+#views button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+@media (max-width:720px){#note{top:auto;bottom:150px;left:10px;max-height:40vh}}
+</style>
+<div id="pins" aria-hidden="false"></div>
+<div id="note" role="dialog" aria-labelledby="noteT">
+  <button id="noteX" type="button" aria-label="Close this note">×</button>
+  <h2 id="noteT"></h2>
+  <div id="noteB"></div>
+  <div class="nav"><button id="noteP" type="button">‹ Previous</button><span id="noteN"></span><button id="noteF" type="button">Next ›</button></div>
 </div>
 
 <style>
@@ -65,6 +91,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <button type="button" data-view="rear"><span class="lg">From the rear</span><span class="sm">Rear</span></button>
     <button type="button" data-view="courtyard"><span class="lg">Courtyard side</span><span class="sm">Courtyard</span></button>
     <button type="button" data-view="above"><span class="lg">From above</span><span class="sm">Above</span></button>
+    <button type="button" id="notesBtn" aria-pressed="false"><span class="lg">Design notes</span><span class="sm">Notes</span></button>
   </div>
   <div id="ba" role="group" aria-label="Choose which version to show">
     <button type="button" id="bBefore" aria-pressed="false">BEFORE<small>the house as it is now</small></button>
@@ -123,11 +150,69 @@ document.getElementById('helpClose').onclick=()=>{help.style.display='none';help
 helpOpen.onclick=()=>{help.style.display='block';helpOpen.style.visibility='hidden'};
 controls.addEventListener('start',()=>{move=null});
 
+// ---- Design notes: numbered pins on the AFTER model (points in model metres, x east, y north, z up)
+const NOTES=[
+ {t:'Timber privacy screens round the terrace',at:[0.25,15.5,4.4],cam:[[-1,27,11],[1.5,15,3.2]],
+  b:['The first-floor terrace for Flat 3 has close-boarded timber screens on the boundary wall with No. 8 and along the rear wall, standing about 2.1 m (7 ft) above the terrace deck.',
+     '<span class="why">Why:</span> people using the terrace cannot see into the gardens or windows of No. 8 or the houses behind, and neighbours cannot see onto the terrace. Timber is a soft, natural finish next to the gardens.']},
+ {t:'Obscured glass in the top-floor west windows',at:[3.35,17.4,7.3],cam:[[-6,20,14],[3.7,17,7]],
+  b:['The Flat 5 hall window and shower room window on the top floor west wall have obscured (frosted) glass.',
+     '<span class="why">Why:</span> these rooms do not need a view, so obscured glass lets light in while stopping any overlooking of No. 8 and the gardens to the west.']},
+ {t:'Lounge window on the west side removed',at:[3.35,11.35,7.4],cam:[[-3,22,15],[3.7,11.5,7.2]],
+  b:['An earlier design had a lounge window in the top-floor west wall here. It has been taken out and the wall is plain brick.',
+     '<span class="why">Why:</span> to remove overlooking towards No. 8. The lounge is lit instead by the window on the east side and the window in the slate front.']},
+ {t:'Tinted window with a dark frame in the slate front',at:[8.15,7.95,7.5],cam:[[11,-4,8.5],[8.15,8.4,7.4]],
+  b:['The single top-floor window facing Billing Road has tinted glass in a black frame, with no sill.',
+     '<span class="why">Why:</span> the dark glass and frame match the colour of the slate around it, so from the street the window does not stand out and the top floor reads as part of the roof.']},
+ {t:'Natural slate on the street-facing side of the top floor',at:[8.95,8.0,8.9],cam:[[12,-6,10],[8.3,8.4,7.6]],
+  b:['The side of the top-floor extension that faces Billing Road is clad in natural slate to match the main roof, with four courses of brick below it.',
+     '<span class="why">Why:</span> slate makes the top floor look like part of the existing roof rather than a new storey of wall, so the extension is much less obvious from the street.']},
+ {t:'Solar array hidden on the flat roof',at:[6.2,15.3,9.9],cam:[[-6,30,22],[6.2,14,8.5]],
+  b:['24 solar panels (about 10 kWp) sit on the flat roof at a low angle of about 12°, falling to the west.',
+     '<span class="why">Why:</span> clean electricity for the flats. The panels stay below the 9.49 m parapet, so they cannot be seen from the street.']},
+ {t:'Larger bedroom windows',at:[3.35,17.3,4.4],cam:[[-2,26,12],[3.7,17,3]],
+  b:['On the west wall the bedroom windows are bigger: Flat 3 has bedroom windows 1450 mm and 1600 mm wide and 1490 mm tall, and the Flat 1 bedrooms below have French doors to the garden. The windows line up one above the other.',
+     '<span class="why">Why:</span> more daylight and a better outlook for the bedrooms, and a tidier, more ordered elevation.']},
+ {t:'Top-floor bedroom windows set lower than the lounge',at:[9.75,17.0,7.3],cam:[[22,26,11],[9.4,16,6.5]],
+  b:['The Flat 5 bedrooms on the east side are a few steps lower than the lounge, so their windows sit about 300 mm lower than the lounge window.',
+     '<span class="why">Why:</span> from these lower windows the roof of No. 10\'s rear building is in the way, so it hides the view down into No. 10\'s yard and the gardens beyond. This cuts overlooking of the neighbours. The blue figure in the bedroom window shows a 1.80 m person standing in the room.']}
+];
+const pinsEl=document.getElementById('pins'),noteEl=document.getElementById('note'),notesBtn=document.getElementById('notesBtn');
+const notePts=NOTES.map(n=>P(...n.at)),pinBtns=[];
+let notesOn=false,openNote=-1;
+NOTES.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.className='pin';b.textContent=i+1;
+  b.setAttribute('aria-label','Design note '+(i+1)+': '+n.t);b.title=n.t;b.style.display='none';
+  b.onclick=()=>openN(i,true);pinsEl.appendChild(b);pinBtns.push(b)});
+function openN(i,fly){openNote=i;const n=NOTES[i];
+  document.getElementById('noteT').textContent=(i+1)+'. '+n.t;
+  document.getElementById('noteB').innerHTML=n.b.map(x=>'<p>'+x+'</p>').join('');
+  document.getElementById('noteN').textContent=(i+1)+' of '+NOTES.length;
+  noteEl.style.display='block';pinBtns.forEach((b,k)=>b.classList.toggle('on',k===i));
+  if(fly)move={p0:camera.position.clone(),t0:controls.target.clone(),p1:P(...n.cam[0]),t1:P(...n.cam[1]),k:0}}
+function closeN(){openNote=-1;noteEl.style.display='none';pinBtns.forEach(b=>b.classList.remove('on'))}
+function setNotes(on){notesOn=on;notesBtn.setAttribute('aria-pressed',on);if(!on)closeN()}
+notesBtn.onclick=()=>{if(!notesOn&&current!=='after')pick('after');setNotes(!notesOn)};
+document.getElementById('noteX').onclick=closeN;
+document.getElementById('noteP').onclick=()=>openN((openNote+NOTES.length-1)%NOTES.length,true);
+document.getElementById('noteF').onclick=()=>openN((openNote+1)%NOTES.length,true);
+addEventListener('keydown',e=>{if(e.key==='Escape')closeN()});
+const ray=new THREE.Raycaster(),tmp=new THREE.Vector3(),dir=new THREE.Vector3();let frame=0;
+function placePins(){const vis=notesOn&&current==='after'&&groups.after;
+  if(!vis){pinBtns.forEach(b=>b.style.display='none');if(openNote>=0&&current!=='after')closeN();return}
+  const w=innerWidth,h=innerHeight,check=(frame++%8)===0;
+  notePts.forEach((p,i)=>{const b=pinBtns[i];tmp.copy(p).project(camera);
+    if(tmp.z>1||Math.abs(tmp.x)>1.05||Math.abs(tmp.y)>1.05){b.style.display='none';return}
+    b.style.display='block';b.style.transform='translate('+((tmp.x+1)/2*w).toFixed(1)+'px,'+((1-tmp.y)/2*h).toFixed(1)+'px)';
+    if(check){dir.copy(p).sub(camera.position);const d=dir.length();ray.set(camera.position,dir.normalize());ray.far=d-.25;
+      b.classList.toggle('hid',ray.intersectObject(groups.after,true).length>0)}})}
+if(location.search.includes('notes'))setNotes(true);
+
+
 function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?55:40;camera.updateProjectionMatrix()}
 addEventListener('resize',size);size();
 renderer.setAnimationLoop(()=>{
   if(move){move.k=Math.min(1,move.k+.03);const e=move.k*move.k*(3-2*move.k);camera.position.lerpVectors(move.p0,move.p1,e);controls.target.lerpVectors(move.t0,move.t1,e);if(move.k>=1)move=null}
-  controls.update();renderer.render(scene,camera)});
+  controls.update();renderer.render(scene,camera);placePins()});
 </script>
 </body>
 </html>
