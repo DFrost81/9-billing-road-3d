@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>9 Billing Road: before and after in 3D</title>
-<meta name="claude:search" content="An interactive 3D model of the house at 9 Billing Road, Northampton, showing it as it is now and as proposed with a rear extension. Drag to turn the model, scroll to zoom, and press the large Before and After buttons to switch. A simple architectural model viewer with preset viewpoints, and clickable numbered design notes on the After model explaining the privacy screens, obscured and removed windows, slate front, tinted window, solar array, larger bedroom windows and lowered top-floor bedroom windows.">
+<meta name="claude:search" content="An interactive 3D model of the house at 9 Billing Road, Northampton, showing it as it is now and as proposed with a rear extension. Drag to turn the model, scroll to zoom, and press the large Before and After buttons to switch. A simple architectural model viewer with preset viewpoints, and clickable numbered design notes on the After model explaining the privacy screens, obscured and removed windows, slate front, tinted window, solar array, larger bedroom windows and lowered top-floor bedroom windows. A Levels button draws the floor, ceiling, roof and parapet heights on the model and gives straight-on north, south, east and west elevations.">
 <style>
 :root{--ink:#1d2327;--paper:#ffffff;--line:#d5dade;--accent:#b4472c;--soft:#f3f5f6}
 *{box-sizing:border-box}
@@ -44,6 +44,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <li><b>Slide:</b> hold the right mouse button and drag (two fingers on a phone).</li>
     <li><b>Compare:</b> press <b>Before</b> or <b>After</b> at the bottom.</li>
     <li><b>Design notes:</b> on the After model, press a numbered red dot to read why that part is designed the way it is.</li>
+    <li><b>Levels:</b> shows the floor, ceiling and roof heights in metres, with straight-on views of each side.</li>
   </ul>
   <button id="helpClose" type="button">Close</button>
 </div>
@@ -74,6 +75,58 @@ button{font:inherit;color:inherit;cursor:pointer}
 </div>
 
 <style>
+#levels{--floor:#0b3d91;--ceil:#00695c;--roof:#b3261e;position:fixed;inset:0;pointer-events:none;overflow:hidden;display:none}
+#levels svg{position:absolute;inset:0;width:100%;height:100%}
+.lv{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;line-height:20px;background:rgba(255,255,255,.94);border-radius:6px;padding:1px 8px 1px 6px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.lv b{font-size:15px;margin-right:6px;font-variant-numeric:tabular-nums}
+.lv.floor b{color:var(--floor)}.lv.ceil b{color:var(--ceil)}.lv.roof b{color:var(--roof)}
+.dim{position:absolute;left:0;top:0;white-space:nowrap;text-align:center;font-size:12px;line-height:1.25;font-weight:600;background:rgba(255,255,255,.92);border-radius:6px;padding:3px 8px}
+.dim b{display:block;font-size:14px}
+#lvPanel{display:none;position:fixed;left:16px;top:96px;width:min(340px,calc(100vw - 32px));max-height:calc(100vh - 260px);overflow:auto;background:rgba(255,255,255,.96);border:1px solid var(--line);border-left:4px solid #0b3d91;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+#lvPanel h2{margin:0 0 8px;font-size:16px;padding-right:28px}
+#lvPanel p{margin:8px 0 0}
+#lvX{position:absolute;right:8px;top:6px;border:0;background:none;font-size:20px;line-height:1;padding:4px 6px}
+#elev{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#elev button{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:5px 0;font-size:13px}
+#elev button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#lvPanel label{display:flex;gap:7px;align-items:center;margin-top:8px;font-size:13px;cursor:pointer}
+#lvPanel summary{cursor:pointer;font-weight:600;margin-top:8px}
+#lvPanel table{border-collapse:collapse;width:100%;margin-top:6px;font-size:13px;font-variant-numeric:tabular-nums}
+#lvPanel th,#lvPanel td{padding:4px 4px;border-bottom:1px solid var(--line);text-align:right}
+#lvPanel th:first-child,#lvPanel td:first-child{text-align:left}
+#lvPanel .f{color:#0b3d91}#lvPanel .c{color:#00695c}#lvPanel .r{color:#b3261e}
+#lvPanel .warn{background:#fff6df;border-radius:8px;padding:7px 9px;font-size:13px}
+@media (max-width:720px){#lvPanel{top:auto;bottom:142px;left:10px;width:calc(100vw - 20px);max-height:42vh;padding:9px 12px}#lvPanel h2{margin-bottom:6px;font-size:15px}.lv{font-size:11px;padding:0 5px;line-height:17px}.lv b{font-size:12px;margin-right:4px}.lv i{display:none}.dim{font-size:10px;padding:2px 5px}.dim b{font-size:12px}#levels.side .dim span{display:none}}
+.lv i{font-style:normal;color:#55606a}
+</style>
+<div id="levels" aria-hidden="true"><svg id="lvSvg"></svg></div>
+<div id="lvPanel" role="dialog" aria-labelledby="lvT">
+  <button id="lvX" type="button" aria-label="Close levels">×</button>
+  <h2 id="lvT">Levels and elevations</h2>
+  <div id="elev" role="group" aria-label="Straight-on elevations">
+    <button type="button" data-elev="n" aria-pressed="false">North</button>
+    <button type="button" data-elev="s" aria-pressed="false">South</button>
+    <button type="button" data-elev="e" aria-pressed="false">East</button>
+    <button type="button" data-elev="w" aria-pressed="false">West</button>
+  </div>
+  <label><input type="checkbox" id="lvHide" checked> Hide neighbours and garden walls</label>
+  <p class="warn"><b class="c">Ceilings are proposed</b> and are not built into this 3D model.<br><b class="f">*Second-floor levels are worked out, not measured</b>, and need confirming on site.</p>
+  <details id="lvD"><summary>Heights in the extension (metres)</summary>
+  <table>
+    <tr><th>Storey</th><th class="f">Floor</th><th class="c">Ceiling</th><th>Clear height</th></tr>
+    <tr><td>Ground</td><td>0.00</td><td>2.42</td><td><b>2.42</b></td></tr>
+    <tr><td>First</td><td>2.70</td><td>5.13</td><td><b>2.43</b></td></tr>
+    <tr><td>Second, bedrooms</td><td>5.43*</td><td>8.25</td><td><b>2.82</b></td></tr>
+    <tr><td>Second, lounge</td><td>5.74*</td><td>8.25</td><td><b>2.51</b></td></tr>
+    <tr><td>Stair landing</td><td>5.89*</td><td></td><td></td></tr>
+    <tr><td class="r">Flat roof</td><td colspan="3">9.03 west to 9.23 east</td></tr>
+    <tr><td class="r">Top of parapet</td><td colspan="3">9.49</td></tr>
+  </table>
+  <p>Heights are above the finished ground floor (0.00).</p>
+  </details>
+</div>
+
+<style>
 #dock{position:fixed;left:0;right:0;bottom:0;padding:14px 16px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
 #ba{display:flex;gap:0;border-radius:16px;overflow:hidden;border:2px solid var(--ink);box-shadow:0 6px 20px rgba(0,0,0,.18);pointer-events:auto}
 #ba button{border:0;background:var(--paper);padding:16px 0;width:min(190px,42vw);font-size:22px;font-weight:700;letter-spacing:.02em}
@@ -83,7 +136,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #views button,#views label{border:1px solid var(--line);background:rgba(255,255,255,.95);border-radius:999px;padding:7px 14px;font-size:14px}
 #views label{display:flex;align-items:center;gap:6px;cursor:pointer}
 .sm{display:none}
-@media (max-width:720px){#views{flex-wrap:nowrap;gap:6px}#views button{padding:7px 11px;font-size:13px}.lg{display:none}.sm{display:inline}#ba button{padding:12px 0;font-size:20px}#dock{padding:10px 10px 14px}}
+@media (max-width:720px){#views{gap:5px}#views button{padding:7px 8px;font-size:12px}.lg{display:none}.sm{display:inline}#ba button{padding:12px 0;font-size:20px}#dock{padding:10px 10px 14px}}
 </style>
 <div id="dock">
   <div id="views">
@@ -92,6 +145,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <button type="button" data-view="courtyard"><span class="lg">Courtyard side</span><span class="sm">Courtyard</span></button>
     <button type="button" data-view="above"><span class="lg">From above</span><span class="sm">Above</span></button>
     <button type="button" id="notesBtn" aria-pressed="false"><span class="lg">Design notes</span><span class="sm">Notes</span></button>
+    <button type="button" id="levelsBtn" aria-pressed="false"><span class="lg">Levels and elevations</span><span class="sm">Levels</span></button>
   </div>
   <div id="ba" role="group" aria-label="Choose which version to show">
     <button type="button" id="bBefore" aria-pressed="false">BEFORE<small>the house as it is now</small></button>
@@ -104,6 +158,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
+import {LineSegmentsGeometry} from 'three/addons/lines/LineSegmentsGeometry.js';
+import {LineMaterial} from 'three/addons/lines/LineMaterial.js';
 
 const canvas=document.getElementById('stage');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
@@ -117,9 +174,11 @@ controls.enableDamping=true;controls.dampingFactor=.08;controls.maxPolarAngle=Ma
 
 // model coordinates are metres: x east, y north, z up. The file is exported y-up.
 const P=(x,y,z)=>new THREE.Vector3(x,z,-y);
+let elev=null; // straight-on elevation being shown (n, s, e or w), or null for the normal camera
+const baseFov=()=>innerWidth<innerHeight?55:40;
 const VIEWS={street:[P(0.5,-27,6),P(4.8,3,3.4)],rear:[P(-7,37,17),P(6,13,5)],courtyard:[P(-16,24,15),P(5,13,4.5)],above:[P(6.2,12.9,48),P(6.2,13,5)]};
 let move=null;
-function go(name,instant){const [p,t]=VIEWS[name];if(instant){camera.position.copy(p);controls.target.copy(t);return}
+function go(name,instant){leaveElev();const [p,t]=VIEWS[name];if(instant){camera.position.copy(p);controls.target.copy(t);return}
   move={p0:camera.position.clone(),t0:controls.target.clone(),p1:p,t1:t,k:0}}
 go('street',true);
 
@@ -129,10 +188,12 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera
 scene.add(sun,sun.target);
 
 const groups={},stateEl=document.getElementById('state');
+let levelsReady=false;
 let current=location.hash==='#after'?'after':'before';
 function show(which){current=which;for(const k in groups)groups[k].visible=(k===which);
   document.getElementById('bBefore').setAttribute('aria-pressed',which==='before');
   document.getElementById('bAfter').setAttribute('aria-pressed',which==='after');
+  if(levelsReady)syncLevels();
   stateEl.textContent=groups[which]?(which==='before'?'BEFORE (the house as it is now)':'AFTER (with the proposed extension)'):'loading the model…'}
 const loader=new GLTFLoader(),maxA=renderer.capabilities.getMaxAnisotropy();
 function load(name){return new Promise((res,rej)=>loader.load('./'+name+'.gltf.json',g=>{
@@ -162,8 +223,8 @@ const NOTES=[
   b:['An earlier design had a lounge window in the top-floor west wall here. It has been taken out and the wall is plain brick.',
      '<span class="why">Why:</span> to remove overlooking towards No. 8. The lounge is lit instead by the window on the east side and the window in the slate front.']},
  {t:'Tinted window with a dark frame in the slate front',at:[8.15,7.95,7.5],cam:[[11,-4,8.5],[8.15,8.4,7.4]],
-  b:['The single top-floor window facing Billing Road has tinted glass in a black frame, with no sill.',
-     '<span class="why">Why:</span> the dark glass and frame match the colour of the slate around it, so from the street the window does not stand out and the top floor reads as part of the roof.']},
+  b:['The single top-floor window facing Billing Road has tinted glass in an anthracite grey frame, with no sill.',
+     '<span class="why">Why:</span> the dark glass and frame are close to the colour of the slate around it, so from the street the window does not stand out and the top floor reads as part of the roof.']},
  {t:'Natural slate on the street-facing side of the top floor',at:[8.95,8.0,8.9],cam:[[12,-6,10],[8.3,8.4,7.6]],
   b:['The side of the top-floor extension that faces Billing Road is clad in natural slate to match the main roof, with four courses of brick below it.',
      '<span class="why">Why:</span> slate makes the top floor look like part of the existing roof rather than a new storey of wall, so the extension is much less obvious from the street.']},
@@ -171,7 +232,7 @@ const NOTES=[
   b:['24 solar panels (about 10 kWp) sit on the flat roof at a low angle of about 12°, falling to the west.',
      '<span class="why">Why:</span> clean electricity for the flats. The panels stay below the 9.49 m parapet, so they cannot be seen from the street.']},
  {t:'Larger bedroom windows',at:[3.35,17.3,4.4],cam:[[-2,26,12],[3.7,17,3]],
-  b:['On the west wall the bedroom windows are bigger: Flat 3 has bedroom windows 1450 mm and 1600 mm wide and 1490 mm tall, and the Flat 1 bedrooms below have French doors to the garden. The windows line up one above the other.',
+  b:['On the west wall the bedroom windows are bigger: Flat 3 has bedroom windows 1600 mm wide and 1390 mm tall, and the Flat 1 bedrooms below have French doors to the garden. The windows line up one above the other.',
      '<span class="why">Why:</span> more daylight and a better outlook for the bedrooms, and a tidier, more ordered elevation.']},
  {t:'Top-floor bedroom windows set lower than the lounge',at:[9.75,17.0,7.3],cam:[[22,26,11],[9.4,16,6.5]],
   b:['The Flat 5 bedrooms on the east side are a few steps lower than the lounge, so their windows sit about 300 mm lower than the lounge window.',
@@ -188,14 +249,14 @@ function openN(i,fly){openNote=i;const n=NOTES[i];
   document.getElementById('noteB').innerHTML=n.b.map(x=>'<p>'+x+'</p>').join('');
   document.getElementById('noteN').textContent=(i+1)+' of '+NOTES.length;
   noteEl.style.display='block';pinBtns.forEach((b,k)=>b.classList.toggle('on',k===i));
-  if(fly)move={p0:camera.position.clone(),t0:controls.target.clone(),p1:P(...n.cam[0]),t1:P(...n.cam[1]),k:0}}
+  if(fly){leaveElev();move={p0:camera.position.clone(),t0:controls.target.clone(),p1:P(...n.cam[0]),t1:P(...n.cam[1]),k:0}}}
 function closeN(){openNote=-1;noteEl.style.display='none';pinBtns.forEach(b=>b.classList.remove('on'))}
-function setNotes(on){notesOn=on;notesBtn.setAttribute('aria-pressed',on);if(!on)closeN()}
+function setNotes(on){if(on&&levelsOn)setLevels(false);notesOn=on;notesBtn.setAttribute('aria-pressed',on);if(!on)closeN()}
 notesBtn.onclick=()=>{if(!notesOn&&current!=='after')pick('after');setNotes(!notesOn)};
 document.getElementById('noteX').onclick=closeN;
 document.getElementById('noteP').onclick=()=>openN((openNote+NOTES.length-1)%NOTES.length,true);
 document.getElementById('noteF').onclick=()=>openN((openNote+1)%NOTES.length,true);
-addEventListener('keydown',e=>{if(e.key==='Escape')closeN()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(openNote>=0)closeN();else if(levelsOn)setLevels(false)}});
 const ray=new THREE.Raycaster(),tmp=new THREE.Vector3(),dir=new THREE.Vector3();let frame=0;
 function placePins(){const vis=notesOn&&current==='after'&&groups.after;
   if(!vis){pinBtns.forEach(b=>b.style.display='none');if(openNote>=0&&current!=='after')closeN();return}
@@ -205,14 +266,116 @@ function placePins(){const vis=notesOn&&current==='after'&&groups.after;
     b.style.display='block';b.style.transform='translate('+((tmp.x+1)/2*w).toFixed(1)+'px,'+((1-tmp.y)/2*h).toFixed(1)+'px)';
     if(check){dir.copy(p).sub(camera.position);const d=dir.length();ray.set(camera.position,dir.normalize());ray.far=d-.25;
       b.classList.toggle('hid',ray.intersectObject(groups.after,true).length>0)}})}
+
+// ---- Levels: height lines round the extension, and straight-on elevations (After model only)
+// Heights are metres above the ground-floor finished floor. The model is an outer shell: the ceilings are proposals,
+// and the second-floor levels are worked out from the model rather than measured on site.
+const COL={floor:0x0b3d91,ceil:0x00695c,roof:0xb3261e};
+const EX={x0:3.56,x1:9.54,y0:8.43,y1:20.36,step:14.1}; // outside faces of the extension; lounge is south of step, bedrooms north
+const LEVELS=[
+ {z:9.49,k:'roof',t:'Top of parapet'},
+ {z:9.13,k:'roof',t:'Flat roof',n:'west to east',zw:9.03,ze:9.23,dash:1,label:'9.03–9.23'},
+ {z:8.25,k:'ceil',t:'Second-floor ceiling',n:'proposed',dash:1},
+ {z:5.74,k:'floor',t:'Lounge floor',n:'worked out',part:'lounge'},
+ {z:5.43,k:'floor',t:'Bedroom floor',n:'worked out',part:'beds'},
+ {z:5.13,k:'ceil',t:'First-floor ceiling',n:'proposed',dash:1},
+ {z:2.70,k:'floor',t:'First floor'},
+ {z:2.42,k:'ceil',t:'Ground-floor ceiling',n:'proposed',dash:1},
+ {z:0,k:'floor',t:'Ground floor'}];
+const LANDING={k:'floor',z:5.89,t:'Stair landing',n:'worked out',a:[7.06,6.9],b:[7.06,8.4]};
+const DIMS=[{f:0,c:2.42,at:17.1,t:'Flat 1'},{f:2.7,c:5.13,at:17.1,t:'Flat 3'},{f:5.43,c:8.25,at:17.1,t:'Flat 5 bedrooms'},{f:5.74,c:8.25,at:11.3,t:'Flat 5 lounge',side:1}];
+const NEIGH=/^(No\. \d|Denmark Road (terrace|3-storey)|Billing Road corner|Three-gabled|Hospital|Pavilion|Beaumont|Boundary wall|Existing rear boundary|Courtyard (north|west) wall|7ft privacy|Privacy screen)/;
+const lvGroup=new THREE.Group();lvGroup.visible=false;scene.add(lvGroup);
+function addLine(pts,color,dash){ // pts: pairs of model points. White edge, colour, then a faint copy that shows through walls
+  const g=new LineSegmentsGeometry();g.setPositions(pts.flatMap(p=>P(...p).toArray()));
+  const mk=(c,w,o,through,ro)=>{const m=new LineMaterial({color:c,linewidth:w,transparent:true,opacity:o,depthTest:!through,depthWrite:false,toneMapped:false,
+      ...(dash&&!(c===0xffffff)?{dashed:true,dashSize:dash[0],gapSize:dash[1]}:{})});
+    const l=new LineSegments2(g,m);if(dash)l.computeLineDistances();l.renderOrder=ro;lvGroup.add(l)};
+  mk(color,2,.3,true,10);if(!dash||dash[0]>.2)mk(0xffffff,6,.85,false,11);mk(color,3,1,false,12)}
+function ring(l,y0,y1){const w=l.zw??l.z,e=l.ze??l.z,{x0,x1}=EX,o=[];
+  o.push([x0,y0,w],[x0,y1,w],[x1,y0,e],[x1,y1,e]);
+  if(y1===EX.y1)o.push([x0,y1,w],[x1,y1,e]);if(y0===EX.y0)o.push([x0,y0,w],[x1,y0,e]);return o}
+for(const l of LEVELS){const c=COL[l.k];
+  if(!l.part)addLine(ring(l,EX.y0,EX.y1),c,l.dash?[.35,.2]:null);
+  else{const south=ring(l,EX.y0,EX.step),north=ring(l,EX.step,EX.y1),L=l.part==='lounge'; // dotted where the floor is at the other level
+    addLine(L?south:north,c,null);addLine(L?north:south,c,[.07,.13])}}
+addLine([[...LANDING.a,LANDING.z],[...LANDING.b,LANDING.z],[LANDING.a[0]+.1,LANDING.a[1],LANDING.z],[LANDING.b[0]+.1,LANDING.b[1],LANDING.z]],COL.floor,null);
+
+const lvEl=document.getElementById('levels'),lvSvg=document.getElementById('lvSvg'),lvPanel=document.getElementById('lvPanel'),levelsBtn=document.getElementById('levelsBtn'),lvHide=document.getElementById('lvHide');
+const tag=(cls,html)=>{const d=document.createElement('div');d.className=cls;d.innerHTML=html;lvEl.appendChild(d);return d};
+const svgEl=(n,a)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in a)e.setAttribute(k,a[k]);lvSvg.appendChild(e);return e};
+const css=k=>'#'+COL[k].toString(16).padStart(6,'0');
+for(const l of [...LEVELS,LANDING]){l.lead=svgEl('path',{fill:'none',stroke:css(l.k),'stroke-width':1.5});l.el=tag('lv '+l.k,'<b>'+(l.label||l.z.toFixed(2))+'</b>'+l.t+(l.n?' <i>('+l.n+')</i>':''))}
+for(const d of DIMS){d.bg=svgEl('path',{fill:'none',stroke:'#fff','stroke-width':5});d.ln=svgEl('path',{fill:'none',stroke:'#111','stroke-width':1.8});d.el=tag('dim','<span>'+d.t+'</span><b>'+(d.c-d.f).toFixed(2)+' m<span> clear</span></b>')}
+document.getElementById('lvD').open=innerWidth>720;
+
+let levelsOn=false;const lvV=new THREE.Vector3();
+function scr(x,y,z){lvV.copy(P(x,y,z)).project(camera);return [(lvV.x+1)/2*innerWidth,(1-lvV.y)/2*innerHeight,lvV.z]}
+function syncLevels(){const on=levelsOn&&current==='after'&&!!groups.after;
+  lvGroup.visible=on;lvEl.style.display=lvPanel.style.display=on?'block':'none';levelsBtn.setAttribute('aria-pressed',on);
+  if(groups.after)groups.after.traverse(o=>{if(NEIGH.test(o.userData.name||''))o.visible=!(on&&lvHide.checked)})}
+function setLevels(on){if(on&&notesOn)setNotes(false);const was=levelsOn;levelsOn=on;syncLevels();
+  if(on&&!was){leaveElev();move={p0:camera.position.clone(),t0:controls.target.clone(),p1:P(-14,37,12),t1:P(5.5,13,4.6),k:0,arc:true};if(innerWidth<=720)goElev('n')}
+  if(!on&&elev)go('rear')}
+function leaveElev(){if(!elev)return;elev=null;controls.maxPolarAngle=Math.PI/2-.03;markElev();
+  // step in from the long lens to the normal one, keeping the house the same size on screen
+  const f=baseFov(),k=Math.tan(camera.fov*Math.PI/360)/Math.tan(f*Math.PI/360);
+  camera.position.sub(controls.target).multiplyScalar(k).add(controls.target);camera.fov=f;camera.updateProjectionMatrix()}
+function markElev(){document.querySelectorAll('[data-elev]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.elev===elev))}
+// Straight-on view: a long lens from 110 m, framed in the part of the window the panel, labels and buttons leave free
+const ELEV={n:{d:[0,1],r:[-1,0],c:[4.75,10],w:11},s:{d:[0,-1],r:[1,0],c:[4.75,10],w:11},e:{d:[1,0],r:[0,1],c:[4.75,10.2],w:23},w:{d:[-1,0],r:[0,-1],c:[4.75,10.2],w:23}};
+function elevCam(k){const E=ELEV[k],D=110,w=innerWidth,h=innerHeight,narrow=w<=720,r=lvPanel.getBoundingClientRect(),dock=document.getElementById('dock').getBoundingClientRect();
+  const wide=narrow&&E.w>12?14:E.w,mid=narrow&&E.w>12?13.8:E.c[1]; // on a phone, frame the extension rather than the whole side
+  const L=narrow?8:r.right+16,R=w-(narrow?118:250),T=narrow?document.getElementById('helpOpen').getBoundingClientRect().bottom+8:70,B=(narrow?r.top:dock.top)-8;
+  const s=Math.max(4,Math.min((R-L)/wide,(B-T)/17)); // screen pixels per metre
+  const right=(w/2-(L+R)/2)/s,up=((T+B)/2-h/2)/s;
+  const t=[E.c[0]+E.r[0]*right,mid+E.r[1]*right,6.1+up];
+  return {p:P(t[0]+E.d[0]*D,t[1]+E.d[1]*D,t[2]),t:P(...t),f:2*Math.atan(h/s/2/D)*180/Math.PI}}
+function goElev(k){const c=elevCam(k),from=elev?camera.fov:baseFov();elev=k;controls.maxPolarAngle=Math.PI/2;markElev();
+  move={p0:camera.position.clone(),t0:controls.target.clone(),p1:c.p,t1:c.t,f0:from,f1:c.f,k:0,arc:true}}
+document.querySelectorAll('[data-elev]').forEach(b=>b.onclick=()=>goElev(b.dataset.elev));
+levelsBtn.onclick=()=>{if(!levelsOn&&current!=='after')pick('after');setLevels(!levelsOn)};
+document.getElementById('lvX').onclick=()=>setLevels(false);
+lvHide.onchange=syncLevels;
+function placeLevels(){if(!lvGroup.visible)return;
+  const vx=camera.position.x-controls.target.x,vy=-(camera.position.z-controls.target.z),face=Math.abs(vx)>Math.abs(vy)?(vx<0?'w':'e'):(vy>0?'n':'s');
+  lvEl.classList.toggle('side',face==='w'||face==='e');
+  const {x0,x1,y0,y1}=EX,W=innerWidth,H=innerHeight,narrow=W<=720;
+  // each label hangs off the right-hand corner of its line; labels are then spread out so that none overlap
+  const cs=[[x0,y0],[x0,y1],[x1,y0],[x1,y1]];let far=0;
+  for(const l of LEVELS){let b=null;cs.forEach(c=>{const q=scr(c[0],c[1],c[0]===x0?(l.zw??l.z):(l.ze??l.z));if(!b||q[0]>b[0])b=q});l.p=b;far=Math.max(far,b[0])}
+  LANDING.p=scr(LANDING.b[0]+(face==='s'?.1:0),face==='s'?LANDING.a[1]:LANDING.b[1],LANDING.z);
+  const gap=narrow?20:25,ls=(face==='w'||face==='s'?[...LEVELS,LANDING]:[...LEVELS]).sort((a,b)=>b.z-a.z),ys=ls.map(l=>l.p[1]);
+  for(let n=0;n<60;n++)for(let i=1;i<ys.length;i++){const o=gap-(ys[i]-ys[i-1]);if(o>0){ys[i]+=o/2+.01;ys[i-1]-=o/2+.01}}
+  const wid=Math.max(...LEVELS.map(l=>l.el.offsetWidth)),X=Math.min(far+(narrow?14:34),W-wid-6);
+  ls.forEach((l,i)=>{const off=l.p[2]>1||l.p[0]<0||ys[i]<0||ys[i]>H;l.el.style.display=l.lead.style.display=off?'none':'';if(off)return;
+    l.el.style.transform='translate('+X.toFixed(1)+'px,'+(ys[i]-l.el.offsetHeight/2).toFixed(1)+'px)';
+    l.lead.setAttribute('d','M'+l.p[0].toFixed(1)+' '+l.p[1].toFixed(1)+'L'+X.toFixed(1)+' '+ys[i].toFixed(1))});
+  // clear heights go on whichever wall of the extension faces the viewer most; none from the street, where the house is in front
+  if(face==='n'||face==='e'){LANDING.lead.style.display='none';const q=scr(...LANDING.a,LANDING.z);LANDING.el.style.display=q[2]>1||face==='n'?'none':'';
+    LANDING.el.style.transform='translate('+(q[0]-LANDING.el.offsetWidth-6).toFixed(1)+'px,'+(q[1]-LANDING.el.offsetHeight/2).toFixed(1)+'px)'}
+  for(const d of DIMS){const on=face!=='s'&&!(face==='n'&&d.side);d.el.style.display=d.bg.style.display=d.ln.style.display=on?'':'none';if(!on)continue;
+    const pos=face==='n'?[6.5,y1]:[face==='w'?x0:x1,d.at],a=scr(pos[0],pos[1],d.f),b=scr(pos[0],pos[1],d.c),t=4;
+    const path='M'+a[0]+' '+a[1]+'L'+b[0]+' '+b[1]+'M'+(a[0]-t)+' '+a[1]+'h'+2*t+'M'+(b[0]-t)+' '+b[1]+'h'+2*t;d.bg.setAttribute('d',path);d.ln.setAttribute('d',path);
+    d.el.style.transform='translate('+((a[0]+b[0]-d.el.offsetWidth)/2).toFixed(1)+'px,'+((a[1]+b[1]-d.el.offsetHeight)/2).toFixed(1)+'px)'}}
+levelsReady=true;
 if(location.search.includes('notes'))setNotes(true);
+if(location.search.includes('levels')){pick('after');setLevels(true)}
 
 
-function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?55:40;camera.updateProjectionMatrix()}
+function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;if(!elev)camera.fov=baseFov();camera.updateProjectionMatrix();if(elev&&levelsReady)goElev(elev)}
 addEventListener('resize',size);size();
 renderer.setAnimationLoop(()=>{
-  if(move){move.k=Math.min(1,move.k+.03);const e=move.k*move.k*(3-2*move.k);camera.position.lerpVectors(move.p0,move.p1,e);controls.target.lerpVectors(move.t0,move.t1,e);if(move.k>=1)move=null}
-  controls.update();renderer.render(scene,camera);placePins()});
+  if(move){move.k=Math.min(1,move.k+.03);const e=move.k*move.k*(3-2*move.k);controls.target.lerpVectors(move.t0,move.t1,e);
+    if(move.arc){ // swing round the house instead of cutting through it
+      const a=move.p0.clone().sub(move.t0),b=move.p1.clone().sub(move.t1),ra=Math.hypot(a.x,a.z),rb=Math.hypot(b.x,b.z),A=Math.atan2(a.x,a.z);
+      let dA=Math.atan2(b.x,b.z)-A;dA-=2*Math.PI*Math.round(dA/2/Math.PI);
+      const f0=move.f0||camera.fov,f1=move.f1||f0,T=f=>Math.tan(f*Math.PI/360),R=(ra*T(f0)*(1-e)+rb*T(f1)*e),f=f0+(f1-f0)*e,g=A+dA*e,rr=R/T(f);
+      camera.fov=f;camera.updateProjectionMatrix();
+      camera.position.set(Math.sin(g)*rr,(a.y*T(f0)*(1-e)+b.y*T(f1)*e)/T(f),Math.cos(g)*rr).add(controls.target)}
+    else camera.position.lerpVectors(move.p0,move.p1,e);
+    if(move.k>=1)move=null}
+  controls.update();renderer.render(scene,camera);placePins();placeLevels()});
 </script>
 </body>
 </html>
