@@ -113,7 +113,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   <details id="lvD"><summary>Heights in the extension (metres)</summary>
   <table>
     <tr><th>Storey</th><th class="f">Floor</th><th class="c">Ceiling</th><th>Clear height</th></tr>
-    <tr><td>Ground</td><td>0.00</td><td>2.42</td><td><b>2.42</b></td></tr>
+    <tr><td>Ground, lounge</td><td>0.00</td><td>2.50</td><td><b>2.50</b></td></tr>
+    <tr><td>Ground, bedrooms</td><td>0.00</td><td>2.40</td><td><b>2.40</b></td></tr>
     <tr><td>First</td><td>2.70</td><td>5.13</td><td><b>2.43</b></td></tr>
     <tr><td>Second, bedrooms</td><td>5.43</td><td>8.42</td><td><b>2.99</b></td></tr>
     <tr><td>Second, lounge</td><td>5.91</td><td>8.42</td><td><b>2.51</b></td></tr>
@@ -278,10 +279,10 @@ const LEVELS=[
  {z:5.43,k:'floor',t:'Bedroom floor',part:'beds'},
  {z:5.13,k:'ceil',t:'First-floor ceiling',n:'proposed',dash:1},
  {z:2.70,k:'floor',t:'First floor'},
- {z:2.42,k:'ceil',t:'Ground-floor ceiling',n:'proposed',dash:1},
+ {z:2.40,k:'ceil',t:'Ground-floor bedroom ceiling',n:'proposed',dash:1},
  {z:0,k:'floor',t:'Ground floor'}];
 const LANDING={k:'floor',z:6.08,t:'Stair landing',a:[7.06,6.9],b:[7.06,8.4]};
-const DIMS=[{f:0,c:2.42,at:17.1,t:'Flat 1'},{f:2.7,c:5.13,at:17.1,t:'Flat 3'},{f:5.43,c:8.42,at:17.1,t:'Flat 5 bedrooms'},{f:5.91,c:8.42,at:11.3,t:'Flat 5 lounge',side:1}];
+const DIMS=[{f:0,c:2.40,at:17.1,t:'Flat 1 bedrooms'},{f:2.7,c:5.13,at:17.1,t:'Flat 3'},{f:5.43,c:8.42,at:17.1,t:'Flat 5 bedrooms'},{f:5.91,c:8.42,at:11.3,t:'Flat 5 lounge',side:1}];
 const NEIGH=/^(No\. \d|Denmark Road (terrace|3-storey)|Billing Road corner|Three-gabled|Hospital|Pavilion|Beaumont|Boundary wall|Existing rear boundary|Courtyard (north|west) wall|7ft privacy|Privacy screen)/;
 const lvGroup=new THREE.Group();lvGroup.visible=false;scene.add(lvGroup);
 function addLine(pts,color,dash){ // pts: pairs of model points. White edge, colour, then a faint copy that shows through walls
