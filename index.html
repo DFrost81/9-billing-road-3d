@@ -283,7 +283,7 @@ const LEVELS=[
  {z:0,k:'floor',t:'Ground floor'}];
 const LANDING={k:'floor',z:6.08,t:'Stair landing',a:[7.06,6.9],b:[7.06,8.4]};
 const DIMS=[{f:0,c:2.40,at:17.1,t:'Flat 1 bedrooms'},{f:2.7,c:5.13,at:17.1,t:'Flat 3'},{f:5.43,c:8.42,at:17.1,t:'Flat 5 bedrooms'},{f:5.91,c:8.42,at:11.3,t:'Flat 5 lounge',side:1}];
-const NEIGH=/^(No\. \d|Denmark Road (terrace|3-storey)|Billing Road corner|Three-gabled|Hospital|Pavilion|Beaumont|Boundary wall|Existing rear boundary|Courtyard (north|west) wall|7ft privacy|Privacy screen)/;
+const NEIGH=/^(No\. \d|Denmark Road (terrace|3-storey|three-storey|car park wall|gardens)|Neighbour's|Billing Road corner|Three-gabled|Hospital|Pavilion|Beaumont|Boundary wall|Existing rear boundary|Courtyard (north|west) wall|7ft privacy|Privacy screen)/;
 const lvGroup=new THREE.Group();lvGroup.visible=false;scene.add(lvGroup);
 function addLine(pts,color,dash){ // pts: pairs of model points. White edge, colour, then a faint copy that shows through walls
   const g=new LineSegmentsGeometry();g.setPositions(pts.flatMap(p=>P(...p).toArray()));
