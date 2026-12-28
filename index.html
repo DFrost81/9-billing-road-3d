@@ -120,9 +120,9 @@ button{font:inherit;color:inherit;cursor:pointer}
     <tr><td>Second, lounge</td><td>5.91</td><td>8.00–8.20</td><td><b>2.09–2.29</b></td></tr>
     <tr><td>Stair landing</td><td>6.06</td><td></td><td></td></tr>
     <tr><td class="r">Flat roof</td><td colspan="3">8.40 west to 8.60 east</td></tr>
-    <tr><td class="r">Top of parapet</td><td colspan="3">8.80</td></tr>
+    <tr><td class="r">Top of parapet</td><td colspan="3">8.90</td></tr>
   </table>
-  <p>Heights are above the finished ground floor (0.00). The parapet is 9.20 m above the ground outside. Ranges run west to east, as the roof slopes.</p>
+  <p>Heights are above the finished ground floor (0.00). The parapet is 9.30 m above the ground outside. Ranges run west to east, as the roof slopes.</p>
   </details>
 </div>
 
@@ -234,7 +234,7 @@ const NOTES=[
  {t:'Larger bedroom windows',at:[3.35,17.1,4.2],cam:[[-2,25,12],[3.7,15.8,3]],
   b:['On the west wall the bedroom windows are bigger: Flat 3 has bedroom windows 1600 mm wide and 1170 mm tall, and the Flat 1 bedrooms below have French doors to the garden. The windows line up with the north edge of the French doors below.',
      '<span class="why">Why:</span> more daylight and a better outlook for the bedrooms, and a tidier, more ordered elevation.']},
- {t:'Top-floor bedroom floor and window sills set lower than the lounge',at:[9.45,17.0,7.1],cam:[[21.7,24.8,10.8],[9.2,14.8,6.3]],
+ {t:'Top-floor bedroom floor and window sills set lower than the lounge',at:[9.45,16.83,7.1],cam:[[21.7,24.8,10.8],[9.2,14.8,6.3]],
   b:['The Flat 5 bedrooms on the east side are three steps lower than the lounge, so their window sills sit about 480 mm lower than the lounge window sill. The window tops line up.',
      '<span class="why">Why:</span> from these lower windows the roof of No. 10\'s rear building is in the way, so it hides the view down into No. 10\'s yard and the gardens beyond. This cuts overlooking of the neighbours. The blue figure in the bedroom window shows a 1.80 m person standing in the room.']}
 ];
@@ -272,7 +272,7 @@ function placePins(){const vis=notesOn&&current==='after'&&groups.after;
 const COL={floor:0x0b3d91,ceil:0x00695c,roof:0xb3261e};
 const EX={x0:3.56,x1:9.29,y0:7.87,y1:18.72,step:12.67}; // outside faces of the extension; lounge is south of step, bedrooms north
 const LEVELS=[
- {z:8.80,k:'roof',t:'Top of parapet'},
+ {z:8.90,k:'roof',t:'Top of parapet'},
  {z:8.50,k:'roof',t:'Flat roof',n:'west to east',zw:8.40,ze:8.60,dash:1,label:'8.40–8.60'},
  {z:8.10,k:'ceil',t:'Second-floor ceiling',n:'proposed',zw:8.00,ze:8.20,dash:1,label:'8.00–8.20'},
  {z:5.91,k:'floor',t:'Lounge floor',part:'lounge'},
