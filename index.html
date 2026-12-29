@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>9 Billing Road: before and after in 3D</title>
-<meta name="claude:search" content="An interactive 3D model of the house at 9 Billing Road, Northampton, showing it as it is now and as proposed with a rear extension. Drag to turn the model, scroll to zoom, and press the large Before and After buttons to switch. A simple architectural model viewer with preset viewpoints, and clickable numbered design notes on the After model explaining the privacy screens, obscured and removed windows, slate front, tinted window, solar array, larger bedroom windows and lowered top-floor bedroom windows. A Levels button draws the floor, ceiling, roof and parapet heights on the model and gives straight-on north, south, east and west elevations.">
+<meta name="claude:search" content="An interactive 3D model of the house at 9 Billing Road, Northampton, showing it as it is now and as proposed with a rear extension. Drag to turn the model, scroll to zoom, and press the large Before and After buttons to switch. A simple architectural model viewer with preset viewpoints, and clickable numbered design notes on the After model explaining the privacy screens, obscured and removed windows, slate front, tinted window, solar panels, larger west windows and lowered top-floor bedroom windows. A Levels button draws the floor, ceiling, roof and parapet heights on the model and gives straight-on north, south, east and west elevations.">
 <style>
 :root{--ink:#1d2327;--paper:#ffffff;--line:#d5dade;--accent:#b4472c;--soft:#f3f5f6}
 *{box-sizing:border-box}
@@ -93,7 +93,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #lvPanel summary{cursor:pointer;font-weight:600;margin-top:8px}
 #lvPanel table{border-collapse:collapse;width:100%;margin-top:6px;font-size:13px;font-variant-numeric:tabular-nums}
 #lvPanel th,#lvPanel td{padding:4px 3px;white-space:nowrap;border-bottom:1px solid var(--line);text-align:right}
-#lvPanel th:first-child,#lvPanel td:first-child{text-align:left}
+#lvPanel th:first-child,#lvPanel td:first-child{text-align:left;white-space:normal}
 #lvPanel .f{color:#0b3d91}#lvPanel .c{color:#00695c}#lvPanel .r{color:#b3261e}
 #lvPanel .warn{background:#fff6df;border-radius:8px;padding:7px 9px;font-size:13px}
 @media (max-width:720px){#lvPanel{top:auto;bottom:142px;left:10px;width:calc(100vw - 20px);max-height:42vh;padding:9px 12px}#lvPanel h2{margin-bottom:6px;font-size:15px}.lv{font-size:11px;padding:0 5px;line-height:17px}.lv b{font-size:12px;margin-right:4px}.lv i{display:none}.dim{font-size:10px;padding:2px 5px}.dim b{font-size:12px}#levels.side .dim span{display:none}}
@@ -113,13 +113,14 @@ button{font:inherit;color:inherit;cursor:pointer}
   <details id="lvD"><summary>Heights in the extension (metres)</summary>
   <table>
     <tr><th>Storey</th><th class="f">Floor</th><th class="c">Ceiling</th><th>Clear</th></tr>
-    <tr><td>Ground, lounge</td><td>0.00</td><td>2.50</td><td><b>2.50</b></td></tr>
+    <tr><td>Ground, living</td><td>0.00</td><td>2.50</td><td><b>2.50</b></td></tr>
     <tr><td>Ground, bedrooms</td><td>0.00</td><td>2.40</td><td><b>2.40</b></td></tr>
-    <tr><td>First</td><td>2.70</td><td>5.08</td><td><b>2.38</b></td></tr>
-    <tr><td>Second, bedrooms</td><td>5.43</td><td>8.00–8.20</td><td><b>2.57–2.77</b></td></tr>
-    <tr><td>Second, lounge</td><td>5.91</td><td>8.00–8.20</td><td><b>2.09–2.29</b></td></tr>
+    <tr><td>First, bedroom, study</td><td>2.72</td><td>5.08</td><td><b>2.36</b></td></tr>
+    <tr><td>First, living</td><td>2.72</td><td>5.56</td><td><b>2.84</b></td></tr>
+    <tr><td>Second, bedroom, study</td><td>5.43</td><td>8.11–8.30</td><td><b>2.68–2.87</b></td></tr>
+    <tr><td>Second, living</td><td>5.91</td><td>8.11–8.30</td><td><b>2.20–2.39</b></td></tr>
     <tr><td>Stair landing</td><td>6.06</td><td></td><td></td></tr>
-    <tr><td class="r">Flat roof</td><td colspan="3">8.40 west to 8.60 east</td></tr>
+    <tr><td class="r">Flat roof</td><td colspan="3">8.50 west to 8.70 east</td></tr>
     <tr><td class="r">Top of parapet</td><td colspan="3">8.90</td></tr>
   </table>
   <p>Heights are above the finished ground floor (0.00). The parapet is 9.30 m above the ground outside. Ranges run west to east, as the roof slopes.</p>
@@ -216,26 +217,26 @@ const NOTES=[
  {t:'Timber privacy screens round the terrace',at:[0.25,14.3,4.4],cam:[[-1,25.8,11],[1.5,13.8,3.2]],
   b:['The first-floor terrace for Flat 3 has close-boarded timber screens on the boundary wall with No. 8 and along the rear wall, standing about 2.1 m (7 ft) above the terrace deck.',
      '<span class="why">Why:</span> people using the terrace cannot see into the gardens or windows of No. 8 or the houses behind, and neighbours cannot see onto the terrace. Timber is a soft, natural finish next to the gardens.']},
- {t:'Obscured glass in the top-floor west windows',at:[3.35,17.4,7.1],cam:[[-6,19,13.6],[3.7,15.7,6.8]],
+ {t:'Obscured glass in the top-floor west windows',at:[3.35,16.83,7.1],cam:[[-6,19,13.6],[3.7,15.7,6.8]],
   b:['The Flat 5 hall window and shower room window on the top floor west wall have obscured (frosted) glass.',
      '<span class="why">Why:</span> these rooms do not need a view, so obscured glass lets light in while stopping any overlooking of No. 8 and the gardens to the west.']},
- {t:'Lounge window on the west side removed',at:[3.35,10.3,7.2],cam:[[-3,21,14.8],[3.7,10.5,7]],
-  b:['An earlier design had a lounge window in the top-floor west wall here. It has been taken out and the wall is plain brick.',
-     '<span class="why">Why:</span> to remove overlooking towards No. 8. The lounge is lit instead by the window on the east side and the window in the slate front.']},
+ {t:'Living room window on the west side removed',at:[3.35,10.3,7.2],cam:[[-3,21,14.8],[3.7,10.5,7]],
+  b:['An earlier design had a living room window in the top-floor west wall here. It has been taken out and the wall is plain brick.',
+     '<span class="why">Why:</span> to remove overlooking towards No. 8. The living room is lit instead by the window on the east side and the window in the slate front.']},
  {t:'Tinted window with a dark frame in the slate front',at:[8.15,7.85,7.4],cam:[[11,-4.5,8.4],[8.15,7.9,7.3]],
   b:['The single top-floor window facing Billing Road is a 1.14 m square with tinted glass in an anthracite grey frame, with no sill.',
      '<span class="why">Why:</span> the dark glass and frame are close to the colour of the slate around it, so from the street the window does not stand out and the top floor reads as part of the roof.']},
  {t:'Natural slate on the street-facing side of the top floor',at:[8.95,7.85,8.4],cam:[[12,-6.5,9.7],[8.3,7.9,7.3]],
   b:['The side of the top-floor extension that faces Billing Road is clad in natural slate to match the main roof, with four courses of brick below it.',
      '<span class="why">Why:</span> slate makes the top floor look like part of the existing roof rather than a new storey of wall, so the extension is much less obvious from the street.']},
- {t:'Solar array hidden on the flat roof',at:[6.2,13.3,8.8],cam:[[-6,28.5,21.5],[6.2,12.7,8]],
-  b:['20 solar panels (about 8.3 kWp) sit on the flat roof at a low angle, in back-to-back rows facing east and west.',
-     '<span class="why">Why:</span> clean electricity for the flats. East and west facing rows spread the power across the day, and the low angle keeps the panels below the top of the parapet, so they stay discreet from the street.']},
- {t:'Larger bedroom windows',at:[3.35,17.1,4.2],cam:[[-2,25,12],[3.7,15.8,3]],
-  b:['On the west wall the bedroom windows are bigger: Flat 3 has bedroom windows 1600 mm wide and 1170 mm tall, and the Flat 1 bedrooms below have French doors to the garden. The windows line up with the north edge of the French doors below.',
-     '<span class="why">Why:</span> more daylight and a better outlook for the bedrooms, and a tidier, more ordered elevation.']},
- {t:'Top-floor bedroom floor and window sills set lower than the lounge',at:[9.45,16.83,7.1],cam:[[21.7,24.8,10.8],[9.2,14.8,6.3]],
-  b:['The Flat 5 bedrooms on the east side are three steps lower than the lounge, so their window sills sit about 480 mm lower than the lounge window sill. The window tops line up.',
+ {t:'Solar panels set below the parapet',at:[6.2,13.3,8.9],cam:[[-6,28.5,21.5],[6.2,12.7,8]],
+  b:['Permission is sought for 20 solar panels on the flat roof, set at a low angle. Installation is at the applicants\' discretion.',
+     '<span class="why">Why:</span> the low angle keeps every part of the panels below the top of the parapet, so they do not project above it.']},
+ {t:'Larger windows on the west wall',at:[3.35,17.1,4.2],cam:[[-2,25,12],[3.7,15.8,3]],
+  b:['The Flat 3 bedroom and study windows are 1600 mm wide and 1170 mm tall, and the Flat 1 bedrooms below have French doors to the garden. The Flat 3 bedroom window sits directly above the French doors below it, and the Flat 5 hall window directly above the Flat 3 study window.',
+     '<span class="why">Why:</span> more daylight and a better outlook for the rooms, and a tidier, more ordered elevation.']},
+ {t:'Top-floor bedroom and study set lower than the living room',at:[9.45,16.83,7.1],cam:[[21.7,24.8,10.8],[9.2,14.8,6.3]],
+  b:['The Flat 5 bedroom and study on the east side are three steps lower than the living room, so their window sills sit about 480 mm lower than the living room window sill. The window tops line up.',
      '<span class="why">Why:</span> from these lower windows the roof of No. 10\'s rear building is in the way, so it hides the view down into No. 10\'s yard and the gardens beyond. This cuts overlooking of the neighbours. The blue figure in the bedroom window shows a 1.80 m person standing in the room.']}
 ];
 const pinsEl=document.getElementById('pins'),noteEl=document.getElementById('note'),notesBtn=document.getElementById('notesBtn');
@@ -273,17 +274,18 @@ const COL={floor:0x0b3d91,ceil:0x00695c,roof:0xb3261e};
 const EX={x0:3.56,x1:9.29,y0:7.87,y1:18.72,step:12.67}; // outside faces of the extension; lounge is south of step, bedrooms north
 const LEVELS=[
  {z:8.90,k:'roof',t:'Top of parapet'},
- {z:8.50,k:'roof',t:'Flat roof',n:'west to east',zw:8.40,ze:8.60,dash:1,label:'8.40–8.60'},
- {z:8.10,k:'ceil',t:'Second-floor ceiling',n:'proposed',zw:8.00,ze:8.20,dash:1,label:'8.00–8.20'},
- {z:5.91,k:'floor',t:'Lounge floor',part:'lounge'},
- {z:5.43,k:'floor',t:'Bedroom floor',part:'beds'},
- {z:5.08,k:'ceil',t:'First-floor ceiling',n:'proposed',dash:1},
- {z:2.70,k:'floor',t:'First floor'},
+ {z:8.60,k:'roof',t:'Flat roof',n:'west to east',zw:8.50,ze:8.70,dash:1,label:'8.50–8.70'},
+ {z:8.20,k:'ceil',t:'Second-floor ceiling',n:'proposed',zw:8.11,ze:8.30,dash:1,label:'8.11–8.30'},
+ {z:5.91,k:'floor',t:'Flat 5 living floor',part:'lounge'},
+ {z:5.43,k:'floor',t:'Flat 5 bedroom floor',part:'beds'},
+ {z:5.56,k:'ceil',t:'Flat 3 living ceiling',n:'proposed',dash:1,part:'lounge'},
+ {z:5.08,k:'ceil',t:'Flat 3 bedroom ceiling',n:'proposed',dash:1,part:'beds'},
+ {z:2.72,k:'floor',t:'First floor'},
  {z:2.40,k:'ceil',t:'Flat 1 bedroom ceiling',n:'proposed',dash:1},
  {z:0,k:'floor',t:'Ground floor'}];
 const LANDING={k:'floor',z:6.06,t:'Stair landing',a:[7.06,5.9],b:[7.06,7.4]};
 // at: where the clear height is drawn along the wall; w and e are the places used on a phone
-const DIMS=[{f:0,c:2.40,at:15.7,w:16.4,e:13.8,t:'Flat 1 bedrooms'},{f:2.7,c:5.08,at:15.7,w:16.4,e:13.8,t:'Flat 3'},{f:5.43,c:8.10,cw:8.00,ce:8.20,at:15.7,w:16.4,e:13.8,t:'Flat 5 bedrooms'},{f:5.91,c:8.10,cw:8.00,ce:8.20,at:10.3,w:12.1,e:9.4,t:'Flat 5 lounge',side:1}];
+const DIMS=[{f:0,c:2.40,at:15.7,w:16.4,e:13.8,t:'Flat 1 bedrooms'},{f:2.72,c:5.08,at:15.7,w:16.4,e:13.8,t:'Flat 3 bedroom, study'},{f:2.72,c:5.56,at:10.3,w:12.1,e:9.4,t:'Flat 3 living',side:1},{f:5.43,c:8.20,cw:8.11,ce:8.30,at:15.7,w:16.4,e:13.8,t:'Flat 5 bedroom, study'},{f:5.91,c:8.20,cw:8.11,ce:8.30,at:10.3,w:12.1,e:9.4,t:'Flat 5 living',side:1}];
 const NEIGH=/^(No\. \d|Denmark Road (terrace|3-storey|three-storey|car park wall|gardens)|Neighbour's|Billing Road corner|Three-gabled|Hospital|Pavilion|Beaumont|Boundary wall|Existing rear boundary|Courtyard (north|west) wall|7ft privacy|Privacy screen)/;
 const lvGroup=new THREE.Group();lvGroup.visible=false;scene.add(lvGroup);
 function addLine(pts,color,dash){ // pts: pairs of model points. White edge, colour, then a faint copy that shows through walls
@@ -298,8 +300,8 @@ function ring(l,y0,y1){const w=l.zw??l.z,e=l.ze??l.z,{x0,x1}=EX,o=[];
 for(const l of LEVELS){const c=COL[l.k];
   if(!l.part)addLine(ring(l,EX.y0,EX.y1),c,l.dash?[.35,.2]:null);
   else{const south=ring(l,EX.y0,EX.step),north=ring(l,EX.step,EX.y1),L=l.part==='lounge'; // dotted where the floor is at the other level
-    addLine(L?south:north,c,null);addLine(L?north:south,c,[.07,.13])}}
-addLine([[EX.x0,7.5,8.00],[EX.x0,EX.y0,8.00]],COL.ceil,[.35,.2]); // the ceiling carries on to the main house roof slope
+    addLine(L?south:north,c,l.dash?[.35,.2]:null);addLine(L?north:south,c,[.07,.13])}}
+addLine([[EX.x0,7.5,8.11],[EX.x0,EX.y0,8.11]],COL.ceil,[.35,.2]); // the ceiling carries on to the main house roof slope
 addLine([[...LANDING.a,LANDING.z],[...LANDING.b,LANDING.z],[LANDING.a[0]+.1,LANDING.a[1],LANDING.z],[LANDING.b[0]+.1,LANDING.b[1],LANDING.z]],COL.floor,null);
 
 const lvEl=document.getElementById('levels'),lvSvg=document.getElementById('lvSvg'),lvPanel=document.getElementById('lvPanel'),levelsBtn=document.getElementById('levelsBtn'),lvHide=document.getElementById('lvHide');
